@@ -87,6 +87,12 @@ export class GardenStoreService {
     return map;
   });
 
+  getPlantImage(plant: Plant): string {
+    const url = plant.imageUrl?.trim();
+    if (url) return url;
+    return `/images/plant-${plant.category}.jpg`;
+  }
+
   readonly stats = computed(() => {
     const beds = this._beds();
     const tasks = this._tasks();
@@ -215,6 +221,7 @@ export class GardenStoreService {
           avoid: data['avoid'] ?? [],
           color: data['color'] ?? '#2d5a3d',
           icon: data['icon'] ?? 'spa',
+          imageUrl: data['imageUrl'] || undefined,
           season: data['season'],
           notes: data['notes'] ?? '',
           isCustom: true,
@@ -412,6 +419,7 @@ export class GardenStoreService {
         avoid: plant.avoid.slice(0, 30),
         color: plant.color.slice(0, 20),
         icon: plant.icon.slice(0, 40),
+        imageUrl: (plant.imageUrl ?? '').trim().slice(0, 500),
         season: plant.season,
         notes: (plant.notes ?? '').trim().slice(0, 500),
         isCustom: true,

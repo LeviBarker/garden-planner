@@ -74,8 +74,13 @@ import { PlantDialogComponent } from './plant-dialog.component';
           @for (plant of filteredPlants(); track plant.id) {
             <article class="plant-card surface-card">
               <div class="plant-card-top">
-                <div class="plant-icon" [style.background]="plant.color">
-                  <mat-icon>{{ plant.icon }}</mat-icon>
+                <div class="plant-photo-wrap" [style.border-color]="plant.color">
+                  <img
+                    class="plant-photo"
+                    [src]="store.getPlantImage(plant)"
+                    [alt]="plant.name"
+                    (error)="onImgError($event, plant)"
+                  />
                 </div>
                 <div class="plant-heading">
                   <h3>{{ plant.name }}</h3>
@@ -201,14 +206,21 @@ import { PlantDialogComponent } from './plant-dialog.component';
       gap: 12px;
     }
 
-    .plant-icon {
-      width: 44px;
-      height: 44px;
+    .plant-photo-wrap {
+      width: 52px;
+      height: 52px;
       border-radius: 12px;
-      color: #fff;
-      display: grid;
-      place-items: center;
+      overflow: hidden;
       flex-shrink: 0;
+      border: 2px solid var(--border-subtle);
+      background: #efe9dc;
+    }
+
+    .plant-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .plant-heading {
@@ -299,6 +311,12 @@ export class PlantsComponent {
         await this.store.addCustomPlant(result);
         this.snackBar.open(`Added "${result.name}" to catalog`, 'OK', { duration: 2200 });
       });
+  }
+
+  onImgError(event: Event, plant: Plant): void {
+    const img = event.target as HTMLImageElement;
+    const fallback = `/images/plant-${plant.category}.jpg`;
+    if (!img.src.endsWith(fallback)) img.src = fallback;
   }
 
   async deleteCustomPlant(plant: Plant): Promise<void> {

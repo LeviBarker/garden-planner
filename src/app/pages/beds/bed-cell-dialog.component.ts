@@ -41,8 +41,12 @@ export type BedCellDialogResult =
         </h2>
       </div>
       @if (selectedPlant(); as p) {
-        <div class="header-plant-badge" [style.background]="p.color">
-          <mat-icon>{{ p.icon }}</mat-icon>
+        <div class="header-plant-photo" [style.border-color]="p.color">
+          <img
+            [src]="store.getPlantImage(p)"
+            [alt]="p.name"
+            (error)="onImgError($event, p)"
+          />
         </div>
       }
     </div>
@@ -58,7 +62,12 @@ export type BedCellDialogResult =
               [class.selected]="plantId() === p.id"
               (click)="plantId.set(p.id)"
             >
-              <span class="pick-dot" [style.background]="p.color"></span>
+              <img
+                class="pick-thumb"
+                [src]="store.getPlantImage(p)"
+                [alt]="p.name"
+                (error)="onImgError($event, p)"
+              />
               {{ p.name }}
             </button>
           }
@@ -151,17 +160,24 @@ export type BedCellDialogResult =
     </mat-dialog-content>
 
     <mat-dialog-actions class="dialog-actions">
+      <div class="primary-actions">
+        <button mat-button mat-dialog-close type="button" class="btn-cancel">Cancel</button>
+        <button
+          mat-flat-button
+          type="button"
+          class="btn-save"
+          [disabled]="!plantId() || !plantedDate"
+          (click)="save()"
+        >
+          {{ data.cell ? 'Save Changes' : 'Plant Square' }}
+        </button>
+      </div>
       @if (data.cell) {
-        <button mat-stroked-button color="warn" type="button" (click)="clear()">
+        <button mat-stroked-button color="warn" type="button" class="btn-clear" (click)="clear()">
           <mat-icon>delete_outline</mat-icon>
           Clear Square
         </button>
       }
-      <span class="spacer"></span>
-      <button mat-button mat-dialog-close type="button">Cancel</button>
-      <button mat-flat-button type="button" [disabled]="!plantId() || !plantedDate" (click)="save()">
-        {{ data.cell ? 'Save Changes' : 'Plant Square' }}
-      </button>
     </mat-dialog-actions>
   `,
   styles: [`
@@ -188,17 +204,22 @@ export type BedCellDialogResult =
       color: var(--brand-moss);
     }
 
-    .header-plant-badge {
-      width: 44px;
-      height: 44px;
+    .header-plant-photo {
+      width: 52px;
+      height: 52px;
       border-radius: 12px;
-      color: #fff;
-      display: grid;
-      place-items: center;
+      overflow: hidden;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      border: 2px solid var(--border-subtle);
+      background: #efe9dc;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 
-      mat-icon { font-size: 22px; width: 22px; height: 22px; }
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
     }
 
     .cell-dialog-body {
@@ -225,7 +246,7 @@ export type BedCellDialogResult =
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
+      padding: 4px 10px 4px 4px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-subtle);
       background: #fff;
@@ -242,7 +263,15 @@ export type BedCellDialogResult =
         border-color: var(--brand-primary);
         color: var(--brand-primary);
       }
-      .pick-dot { width: 8px; height: 8px; border-radius: 50%; }
+    }
+
+    .pick-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #efe9dc;
     }
 
     .alerts-box {
@@ -294,12 +323,52 @@ export type BedCellDialogResult =
       .companions-label { font-size: 0.75rem; color: var(--text-muted); margin-right: 2px; }
     }
 
+    /* Desktop: Clear Square on left, Cancel + Save Changes on right */
     .dialog-actions {
       display: flex;
+      flex-direction: row-reverse;
       align-items: center;
-      padding: 8px 24px 18px !important;
+      justify-content: space-between;
+      padding: 10px 24px 18px !important;
+      gap: 10px;
+      flex-wrap: nowrap;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .primary-actions {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      .spacer { flex: 1; }
+    }
+
+    .btn-clear,
+    .btn-cancel,
+    .btn-save {
+      white-space: nowrap;
+    }
+
+    /* Small screens: crisp full-width Save Changes on top, Clear + Cancel neatly stacked/paired below */
+    @media (max-width: 520px) {
+      .dialog-actions {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 16px 16px !important;
+        gap: 8px;
+      }
+
+      .primary-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 8px;
+      }
+
+      .btn-cancel,
+      .btn-save,
+      .btn-clear {
+        width: 100%;
+        justify-content: center;
+      }
     }
   `],
 })
@@ -355,6 +424,12 @@ export class BedCellDialogComponent {
 
     return alerts;
   });
+
+  onImgError(event: Event, plant: Plant): void {
+    const img = event.target as HTMLImageElement;
+    const fallback = `/images/plant-${plant.category}.jpg`;
+    if (!img.src.endsWith(fallback)) img.src = fallback;
+  }
 
   save(): void {
     const id = this.plantId();

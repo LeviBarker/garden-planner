@@ -41,6 +41,7 @@ rules_version = '2';
 //   - avoid: list (required, <= 30 items)
 //   - color: string (required, 0..20 chars)
 //   - icon: string (required, 0..40 chars)
+//   - imageUrl: string (optional, 0..500 chars, empty string or http/https URL)
 //   - season: string enum (required, ['spring', 'summer', 'fall', 'winter', 'all-season'])
 //   - notes: string (optional, 0..500 chars)
 //   - isCustom: bool (required)
@@ -134,6 +135,13 @@ service cloud.firestore {
       return !(field in data) || data[field] == null || data[field] is timestamp;
     }
 
+    function isValidOptionalUrl(data, field, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+          data[field].size() <= maxLen &&
+          (data[field] == '' || data[field].matches("^https?://.+")));
+    }
+
     // ===============================================================
     // Domain Validators (enforced on BOTH create and update)
     // ===============================================================
@@ -176,7 +184,7 @@ service cloud.firestore {
       let allowed = [
         'name', 'scientificName', 'category', 'sun', 'waterFrequencyDays',
         'daysToHarvest', 'spacingPerSqFt', 'companions', 'avoid', 'color',
-        'icon', 'season', 'notes', 'isCustom', 'createdAt'
+        'icon', 'imageUrl', 'season', 'notes', 'isCustom', 'createdAt'
       ];
       let categories = ['vegetable', 'herb', 'flower', 'fruit'];
       let sunValues = ['full-sun', 'partial-shade', 'full-shade'];
@@ -194,6 +202,7 @@ service cloud.firestore {
         isValidList(data.avoid, 30) &&
         isStringInRange(data.color, 0, 20) &&
         isStringInRange(data.icon, 0, 40) &&
+        isValidOptionalUrl(data, 'imageUrl', 500) &&
         data.season in seasons &&
         isOptionalStringInRange(data, 'notes', 0, 500) &&
         data.isCustom is bool &&

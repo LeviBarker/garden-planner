@@ -128,8 +128,13 @@ interface GridSlot {
                     [attr.aria-label]="'Row ' + (slot.row + 1) + ', Column ' + (slot.col + 1) + (slot.plant ? ', ' + slot.plant.name : ', Empty')"
                   >
                     @if (slot.plant && slot.cell) {
-                      <span class="plant-dot" [style.background]="slot.plant.color">
-                        <mat-icon>{{ slot.plant.icon }}</mat-icon>
+                      <span class="plant-photo-circle" [style.border-color]="slot.plant.color">
+                        <img
+                          class="plant-photo"
+                          [src]="store.getPlantImage(slot.plant)"
+                          [alt]="slot.plant.name"
+                          (error)="onImgError($event, slot.plant)"
+                        />
                       </span>
                       <span class="plant-name">{{ slot.plant.name }}</span>
                       <span class="stage-pill" [class]="slot.cell.status">
@@ -281,16 +286,22 @@ interface GridSlot {
       }
     }
 
-    .plant-dot {
-      width: 40px;
-      height: 40px;
+    .plant-photo-circle {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      color: #fff;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+      border: 2.5px solid var(--border-subtle);
+      background: #efe9dc;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+    }
 
-      mat-icon { font-size: 21px; width: 21px; height: 21px; }
+    .plant-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .plant-name {
@@ -433,6 +444,12 @@ export class BedsComponent {
 
   selectBed(bedId: string): void {
     this.selectedBedId.set(bedId);
+  }
+
+  onImgError(event: Event, plant: Plant): void {
+    const img = event.target as HTMLImageElement;
+    const fallback = `/images/plant-${plant.category}.jpg`;
+    if (!img.src.endsWith(fallback)) img.src = fallback;
   }
 
   stageLabel(stage: GrowthStage): string {

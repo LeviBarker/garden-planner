@@ -21,7 +21,32 @@ import { GrowingSeason, PlantCategory, SunExposure } from '../../models/garden.m
   template: `
     <h2 mat-dialog-title class="font-display">Add Custom Plant</h2>
     <mat-dialog-content>
+      <div class="image-preview-row">
+        <img
+          class="preview-thumb"
+          [src]="previewSrc()"
+          alt="Plant preview"
+          (error)="onPreviewError($event)"
+        />
+        <div class="preview-hint">
+          <strong>Plant Image</strong>
+          <span>Paste an image URL below, or leave blank to use the default {{ category }} photo.</span>
+        </div>
+      </div>
+
       <form class="dialog-form-grid" id="plantForm" (ngSubmit)="save()">
+        <mat-form-field appearance="outline" class="span-2">
+          <mat-label>Image URL (optional)</mat-label>
+          <input
+            matInput
+            type="url"
+            name="imageUrl"
+            [(ngModel)]="imageUrl"
+            maxlength="500"
+            placeholder="https://example.com/my-plant.jpg"
+          />
+        </mat-form-field>
+
         <mat-form-field appearance="outline">
           <mat-label>Plant Name</mat-label>
           <input matInput name="name" [(ngModel)]="name" required maxlength="80" placeholder="e.g. Sugar Snap Pea" />
@@ -73,7 +98,7 @@ import { GrowingSeason, PlantCategory, SunExposure } from '../../models/garden.m
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Badge Color</mat-label>
+          <mat-label>Accent Color</mat-label>
           <input matInput type="color" name="color" [(ngModel)]="color" />
         </mat-form-field>
 
@@ -95,6 +120,41 @@ import { GrowingSeason, PlantCategory, SunExposure } from '../../models/garden.m
       </button>
     </mat-dialog-actions>
   `,
+  styles: [`
+    .image-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .preview-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border-subtle);
+      background: #efe9dc;
+    }
+
+    .preview-hint {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+
+      strong {
+        color: var(--text-primary);
+        font-size: 0.86rem;
+      }
+    }
+  `],
 })
 export class PlantDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<PlantDialogComponent>);
@@ -107,8 +167,21 @@ export class PlantDialogComponent {
   daysToHarvest = 60;
   spacingPerSqFt = 4;
   color = '#3f7a4d';
+  imageUrl = '';
   companionsText = '';
   notes = '';
+
+  previewSrc(): string {
+    const trimmed = this.imageUrl.trim();
+    if (trimmed && /^https?:\/\//i.test(trimmed)) return trimmed;
+    return `/images/plant-${this.category}.jpg`;
+  }
+
+  onPreviewError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    const fallback = `/images/plant-${this.category}.jpg`;
+    if (!img.src.endsWith(fallback)) img.src = fallback;
+  }
 
   save(): void {
     if (!this.name.trim()) return;
@@ -118,6 +191,7 @@ export class PlantDialogComponent {
       flower: 'local_florist',
       fruit: 'favorite',
     };
+    const cleanedUrl = this.imageUrl.trim();
     this.dialogRef.close({
       name: this.name.trim(),
       category: this.category,
@@ -133,6 +207,7 @@ export class PlantDialogComponent {
       avoid: [],
       color: this.color || '#3f7a4d',
       icon: iconByCat[this.category],
+      imageUrl: cleanedUrl && /^https?:\/\//i.test(cleanedUrl) ? cleanedUrl : undefined,
       notes: this.notes.trim(),
     });
   }

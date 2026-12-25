@@ -20,6 +20,7 @@ export interface Plant {
   avoid: string[];
   color: string;
   icon: string;
+  imageUrl?: string;
   season: GrowingSeason;
   notes?: string;
   isCustom?: boolean;
