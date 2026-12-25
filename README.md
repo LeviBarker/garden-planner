@@ -47,6 +47,19 @@ Open `http://localhost:4200` in your browser. Everything works immediately in **
 
 Owner-isolated rules live in [`firestore.rules`](./firestore.rules), enforcing `request.auth != null && request.auth.uid == userId`, default-deny elsewhere, schema validation (`hasAll`/`hasOnly`), bounds checks, and immutable `createdAt` timestamps.
 
+## GitHub Actions CI/CD
+
+Workflows are configured in `.github/workflows/`:
+- **`ci.yml`**: Installs dependencies and runs `npm run build` on every push to `main` and pull request.
+- **`firebase-hosting-merge.yml`**: Deploys the production build to Firebase Hosting (`live` channel) on push to `main`.
+- **`firebase-hosting-pull-request.yml`**: Deploys PR preview channels for pull requests.
+
+To activate automated Firebase Hosting deploys, add these two repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
+- `FIREBASE_PROJECT_ID`: Your Firebase project ID.
+- `FIREBASE_SERVICE_ACCOUNT`: Service account JSON key with Firebase Hosting Admin permissions.
+
+(Until both secrets are set, the deploy workflows skip cleanly instead of failing.)
+
 ## Build
 
 ```bash
