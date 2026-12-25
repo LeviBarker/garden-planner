@@ -1,0 +1,91 @@
+<mat-sidenav-container class="app-container">
+  <mat-sidenav
+    #drawer
+    class="app-sidenav"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile()"
+  >
+    <div class="brand-block">
+      <div class="brand-mark">
+        <mat-icon>eco</mat-icon>
+      </div>
+      <div>
+        <div class="brand-name font-display">Verdant</div>
+        <div class="brand-sub">Garden Planner</div>
+      </div>
+    </div>
+
+    <div class="season-pill">
+      <mat-icon>wb_sunny</mat-icon>
+      <span>{{ currentMonthSeason() }}</span>
+    </div>
+
+    <nav class="nav-list" aria-label="Primary navigation">
+      @for (item of navItems; track item.route) {
+        <a
+          class="nav-item"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          (click)="isMobile() ? drawer.close() : null"
+        >
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+          @if (item.route === '/tasks' && store.stats().dueToday > 0) {
+            <span class="nav-count">{{ store.stats().dueToday }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="sidenav-footer">
+      <button class="account-card" type="button" (click)="openAuthDialog()">
+        <div class="avatar">
+          <mat-icon>{{ firebase.currentUser() ? 'person' : 'spa' }}</mat-icon>
+        </div>
+        <div class="account-meta">
+          <div class="account-name">
+            {{ firebase.currentUser()?.displayName || store.profile().displayName }}
+          </div>
+          <div class="account-mode">
+            <span class="dot" [class.live]="statusBadge().cloud"></span>
+            {{ statusBadge().label }}
+            @if (store.profile().zone) {
+              <span>· Zone {{ store.profile().zone }}</span>
+            }
+          </div>
+        </div>
+        <mat-icon class="chevron">chevron_right</mat-icon>
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="app-content">
+    <mat-toolbar class="app-toolbar">
+      @if (isMobile()) {
+        <button mat-icon-button type="button" (click)="drawer.toggle()" aria-label="Toggle menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span class="mobile-brand font-display">Verdant</span>
+      }
+
+      <span class="toolbar-spacer"></span>
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="sync-btn"
+        [class.is-cloud]="statusBadge().cloud"
+        (click)="openAuthDialog()"
+        matTooltip="Manage Firebase sync and account"
+      >
+        <mat-icon>{{ statusBadge().icon }}</mat-icon>
+        <span>{{ statusBadge().label }}</span>
+      </button>
+    </mat-toolbar>
+
+    <main class="main-view">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

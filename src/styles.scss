@@ -1,0 +1,217 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$green-palette,
+      tertiary: mat.$orange-palette,
+    ),
+    typography: (
+      plain-family: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+      brand-family: 'Fraunces, Georgia, serif',
+    ),
+    density: 0,
+  ));
+}
+
+:root {
+  /* Botanical Verdant Design Tokens */
+  --bg-canvas: #f6f3eb;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f0ece1;
+  --bg-sidebar: #eef1ea;
+
+  --text-primary: #1f2b22;
+  --text-secondary: #536156;
+  --text-muted: #768277;
+
+  --brand-primary: #2d5a3d;
+  --brand-primary-hover: #234730;
+  --brand-primary-soft: #e3ece5;
+  --brand-moss: #4a7c59;
+  --brand-terracotta: #c26d4a;
+  --brand-terracotta-soft: #f7eae4;
+  --brand-amber: #c98a2b;
+  --brand-amber-soft: #fbf2e1;
+  --brand-danger: #a8423f;
+  --brand-danger-soft: #f9e8e7;
+
+  --border-subtle: #e2ddd0;
+  --border-strong: #cfc8b6;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(31, 43, 34, 0.05);
+  --shadow-md: 0 6px 20px rgba(31, 43, 34, 0.07);
+  --shadow-lg: 0 14px 36px rgba(31, 43, 34, 0.12);
+
+  /* Override key MDC tokens to align Material components with our botanical palette */
+  --mat-sys-primary: var(--brand-primary);
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: var(--brand-primary-soft);
+  --mat-sys-on-primary-container: var(--brand-primary);
+  --mat-sys-secondary: var(--brand-terracotta);
+  --mat-sys-surface: var(--bg-surface);
+  --mat-sys-background: var(--bg-canvas);
+  --mat-sys-outline-variant: var(--border-subtle);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.page-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 32px 56px;
+}
+
+@media (max-width: 768px) {
+  .page-shell {
+    padding: 20px 16px 48px;
+  }
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+}
+
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: var(--brand-moss);
+    margin-bottom: 12px;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+  }
+
+  p {
+    margin: 0 0 18px;
+    font-size: 0.92rem;
+  }
+}
+
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--bg-surface-muted);
+  color: var(--text-secondary);
+
+  mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
+
+  &.sage {
+    background: var(--brand-primary-soft);
+    color: var(--brand-primary);
+  }
+
+  &.terracotta {
+    background: var(--brand-terracotta-soft);
+    color: var(--brand-terracotta);
+  }
+
+  &.amber {
+    background: var(--brand-amber-soft);
+    color: #8c5e14;
+  }
+
+  &.danger {
+    background: var(--brand-danger-soft);
+    color: var(--brand-danger);
+  }
+}
+
+/* Dialog polish */
+.mat-mdc-dialog-surface {
+  border-radius: var(--radius-lg) !important;
+  background: var(--bg-surface) !important;
+}
+
+.dialog-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding-top: 8px;
+
+  .span-2 {
+    grid-column: 1 / -1;
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .dialog-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
