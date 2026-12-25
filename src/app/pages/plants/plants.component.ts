@@ -74,13 +74,18 @@ import { PlantDialogComponent } from './plant-dialog.component';
           @for (plant of filteredPlants(); track plant.id) {
             <article class="plant-card surface-card">
               <div class="plant-card-top">
-                <div class="plant-photo-wrap" [style.border-color]="plant.color">
-                  <img
-                    class="plant-photo"
-                    [src]="store.getPlantImage(plant)"
-                    [alt]="plant.name"
-                    (error)="onImgError($event, plant)"
-                  />
+                <div class="plant-photo-wrap" [style.border-color]="plant.color" [style.background]="plant.color">
+                  @if (store.getPlantImage(plant) && !brokenImages.has(plant.id)) {
+                    <img
+                      class="plant-photo"
+                      [src]="store.getPlantImage(plant)"
+                      [alt]="plant.name"
+                      loading="lazy"
+                      (error)="onImgError(plant.id)"
+                    />
+                  } @else {
+                    <span class="plant-initial">{{ plant.name.charAt(0).toUpperCase() }}</span>
+                  }
                 </div>
                 <div class="plant-heading">
                   <h3>{{ plant.name }}</h3>
@@ -223,6 +228,17 @@ import { PlantDialogComponent } from './plant-dialog.component';
       display: block;
     }
 
+    .plant-initial {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
     .plant-heading {
       flex: 1;
       min-width: 0;
@@ -313,10 +329,10 @@ export class PlantsComponent {
       });
   }
 
-  onImgError(event: Event, plant: Plant): void {
-    const img = event.target as HTMLImageElement;
-    const fallback = `/images/plant-${plant.category}.jpg`;
-    if (!img.src.endsWith(fallback)) img.src = fallback;
+  readonly brokenImages = new Set<string>();
+
+  onImgError(plantId: string): void {
+    this.brokenImages.add(plantId);
   }
 
   async deleteCustomPlant(plant: Plant): Promise<void> {

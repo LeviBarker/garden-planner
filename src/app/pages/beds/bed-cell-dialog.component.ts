@@ -41,12 +41,16 @@ export type BedCellDialogResult =
         </h2>
       </div>
       @if (selectedPlant(); as p) {
-        <div class="header-plant-photo" [style.border-color]="p.color">
-          <img
-            [src]="store.getPlantImage(p)"
-            [alt]="p.name"
-            (error)="onImgError($event, p)"
-          />
+        <div class="header-plant-photo" [style.border-color]="p.color" [style.background]="p.color">
+          @if (store.getPlantImage(p) && !brokenImages.has(p.id)) {
+            <img
+              [src]="store.getPlantImage(p)"
+              [alt]="p.name"
+              (error)="onImgError(p.id)"
+            />
+          } @else {
+            <span class="plant-initial-lg">{{ p.name.charAt(0).toUpperCase() }}</span>
+          }
         </div>
       }
     </div>
@@ -62,12 +66,18 @@ export type BedCellDialogResult =
               [class.selected]="plantId() === p.id"
               (click)="plantId.set(p.id)"
             >
-              <img
-                class="pick-thumb"
-                [src]="store.getPlantImage(p)"
-                [alt]="p.name"
-                (error)="onImgError($event, p)"
-              />
+              @if (store.getPlantImage(p) && !brokenImages.has(p.id)) {
+                <img
+                  class="pick-thumb"
+                  [src]="store.getPlantImage(p)"
+                  [alt]="p.name"
+                  (error)="onImgError(p.id)"
+                />
+              } @else {
+                <span class="pick-thumb pick-initial" [style.background]="p.color">
+                  {{ p.name.charAt(0).toUpperCase() }}
+                </span>
+              }
               {{ p.name }}
             </button>
           }
@@ -274,6 +284,25 @@ export type BedCellDialogResult =
       background: #efe9dc;
     }
 
+    .pick-initial {
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .plant-initial-lg {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
     .alerts-box {
       display: flex;
       flex-direction: column;
@@ -425,10 +454,10 @@ export class BedCellDialogComponent {
     return alerts;
   });
 
-  onImgError(event: Event, plant: Plant): void {
-    const img = event.target as HTMLImageElement;
-    const fallback = `/images/plant-${plant.category}.jpg`;
-    if (!img.src.endsWith(fallback)) img.src = fallback;
+  readonly brokenImages = new Set<string>();
+
+  onImgError(plantId: string): void {
+    this.brokenImages.add(plantId);
   }
 
   save(): void {

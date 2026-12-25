@@ -128,13 +128,22 @@ interface GridSlot {
                     [attr.aria-label]="'Row ' + (slot.row + 1) + ', Column ' + (slot.col + 1) + (slot.plant ? ', ' + slot.plant.name : ', Empty')"
                   >
                     @if (slot.plant && slot.cell) {
-                      <span class="plant-photo-circle" [style.border-color]="slot.plant.color">
-                        <img
-                          class="plant-photo"
-                          [src]="store.getPlantImage(slot.plant)"
-                          [alt]="slot.plant.name"
-                          (error)="onImgError($event, slot.plant)"
-                        />
+                      <span
+                        class="plant-photo-circle"
+                        [style.border-color]="slot.plant.color"
+                        [style.background]="slot.plant.color"
+                      >
+                        @if (store.getPlantImage(slot.plant) && !brokenImages.has(slot.plant.id)) {
+                          <img
+                            class="plant-photo"
+                            [src]="store.getPlantImage(slot.plant)"
+                            [alt]="slot.plant.name"
+                            loading="lazy"
+                            (error)="onImgError(slot.plant.id)"
+                          />
+                        } @else {
+                          <span class="plant-initial">{{ slot.plant.name.charAt(0).toUpperCase() }}</span>
+                        }
                       </span>
                       <span class="plant-name">{{ slot.plant.name }}</span>
                       <span class="stage-pill" [class]="slot.cell.status">
@@ -304,6 +313,17 @@ interface GridSlot {
       display: block;
     }
 
+    .plant-initial {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
     .plant-name {
       font-size: 0.84rem;
       font-weight: 700;
@@ -446,10 +466,10 @@ export class BedsComponent {
     this.selectedBedId.set(bedId);
   }
 
-  onImgError(event: Event, plant: Plant): void {
-    const img = event.target as HTMLImageElement;
-    const fallback = `/images/plant-${plant.category}.jpg`;
-    if (!img.src.endsWith(fallback)) img.src = fallback;
+  readonly brokenImages = new Set<string>();
+
+  onImgError(plantId: string): void {
+    this.brokenImages.add(plantId);
   }
 
   stageLabel(stage: GrowthStage): string {

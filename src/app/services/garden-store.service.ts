@@ -88,9 +88,7 @@ export class GardenStoreService {
   });
 
   getPlantImage(plant: Plant): string {
-    const url = plant.imageUrl?.trim();
-    if (url) return url;
-    return `/images/plant-${plant.category}.jpg`;
+    return plant.imageUrl?.trim() || '';
   }
 
   readonly stats = computed(() => {

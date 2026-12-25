@@ -22,15 +22,21 @@ import { GrowingSeason, PlantCategory, SunExposure } from '../../models/garden.m
     <h2 mat-dialog-title class="font-display">Add Custom Plant</h2>
     <mat-dialog-content>
       <div class="image-preview-row">
-        <img
-          class="preview-thumb"
-          [src]="previewSrc()"
-          alt="Plant preview"
-          (error)="onPreviewError($event)"
-        />
+        @if (previewSrc()) {
+          <img
+            class="preview-thumb"
+            [src]="previewSrc()"
+            alt="Plant preview"
+            (error)="onPreviewError()"
+          />
+        } @else {
+          <div class="preview-thumb preview-placeholder" [style.background]="color">
+            {{ (name.trim().charAt(0) || 'P').toUpperCase() }}
+          </div>
+        }
         <div class="preview-hint">
           <strong>Plant Image</strong>
-          <span>Paste an image URL below, or leave blank to use the default {{ category }} photo.</span>
+          <span>Paste a public image URL (http/https) below to display a photo for this plant.</span>
         </div>
       </div>
 
@@ -42,6 +48,7 @@ import { GrowingSeason, PlantCategory, SunExposure } from '../../models/garden.m
             type="url"
             name="imageUrl"
             [(ngModel)]="imageUrl"
+            (ngModelChange)="imageBroken = false"
             maxlength="500"
             placeholder="https://example.com/my-plant.jpg"
           />
@@ -142,6 +149,15 @@ import { GrowingSeason, PlantCategory, SunExposure } from '../../models/garden.m
       background: #efe9dc;
     }
 
+    .preview-placeholder {
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
     .preview-hint {
       display: flex;
       flex-direction: column;
@@ -168,19 +184,19 @@ export class PlantDialogComponent {
   spacingPerSqFt = 4;
   color = '#3f7a4d';
   imageUrl = '';
+  imageBroken = false;
   companionsText = '';
   notes = '';
 
   previewSrc(): string {
+    if (this.imageBroken) return '';
     const trimmed = this.imageUrl.trim();
     if (trimmed && /^https?:\/\//i.test(trimmed)) return trimmed;
-    return `/images/plant-${this.category}.jpg`;
+    return '';
   }
 
-  onPreviewError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    const fallback = `/images/plant-${this.category}.jpg`;
-    if (!img.src.endsWith(fallback)) img.src = fallback;
+  onPreviewError(): void {
+    this.imageBroken = true;
   }
 
   save(): void {
