@@ -1,40 +1,40 @@
 import { Routes } from '@angular/router';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { BedsComponent } from './pages/beds/beds.component';
+import { PlantsComponent } from './pages/plants/plants.component';
+import { TasksComponent } from './pages/tasks/tasks.component';
+import { JournalComponent } from './pages/journal/journal.component';
+import { SettingsComponent } from './pages/settings/settings.component';
 
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () =>
-      import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+    component: DashboardComponent,
     title: 'Overview — Verdant Garden Planner',
   },
   {
     path: 'beds',
-    loadComponent: () =>
-      import('./pages/beds/beds.component').then((m) => m.BedsComponent),
+    component: BedsComponent,
     title: 'Garden Beds — Verdant',
   },
   {
     path: 'plants',
-    loadComponent: () =>
-      import('./pages/plants/plants.component').then((m) => m.PlantsComponent),
+    component: PlantsComponent,
     title: 'Plant Catalog — Verdant',
   },
   {
     path: 'tasks',
-    loadComponent: () =>
-      import('./pages/tasks/tasks.component').then((m) => m.TasksComponent),
+    component: TasksComponent,
     title: 'Care Tasks — Verdant',
   },
   {
     path: 'journal',
-    loadComponent: () =>
-      import('./pages/journal/journal.component').then((m) => m.JournalComponent),
+    component: JournalComponent,
     title: 'Journal & Harvests — Verdant',
   },
   {
     path: 'settings',
-    loadComponent: () =>
-      import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
+    component: SettingsComponent,
     title: 'Firebase & Settings — Verdant',
   },
   { path: '**', redirectTo: '' },

@@ -192,9 +192,12 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: var(--text-muted);
     margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .dot {
@@ -202,6 +205,7 @@
     height: 7px;
     border-radius: 50%;
     background: var(--brand-amber);
+    flex-shrink: 0;
 
     &.live {
       background: #2f855a;

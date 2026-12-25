@@ -29,7 +29,7 @@ import {
     <div class="page-shell">
       <header class="page-header">
         <div>
-          <h1>Good {{ timeOfDay() }}, {{ store.profile().displayName.split(' ')[0] }}</h1>
+          <h1>Good {{ timeOfDay() }}, {{ greetingName() }}</h1>
           <p>
             {{ store.stats().plantedSlots }} of {{ store.stats().totalSlots }} square feet planted across
             {{ store.stats().totalBeds }} active garden {{ store.stats().totalBeds === 1 ? 'bed' : 'beds' }}.
@@ -450,6 +450,12 @@ export class DashboardComponent {
   );
 
   readonly recentJournal = computed(() => this.store.journal().slice(0, 3));
+
+  readonly greetingName = computed(() => {
+    const name = this.store.profile().displayName.trim();
+    if (!name || name === 'Home Gardener') return 'Gardener';
+    return name.split(' ')[0];
+  });
 
   timeOfDay(): string {
     const h = new Date().getHours();
