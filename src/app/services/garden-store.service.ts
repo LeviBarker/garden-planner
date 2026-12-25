@@ -214,7 +214,7 @@ export class GardenStoreService {
           companions: data['companions'] ?? [],
           avoid: data['avoid'] ?? [],
           color: data['color'] ?? '#2d5a3d',
-          icon: data['icon'] ?? 'eco',
+          icon: data['icon'] ?? 'spa',
           season: data['season'],
           notes: data['notes'] ?? '',
           isCustom: true,

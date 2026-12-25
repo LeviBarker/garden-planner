@@ -114,7 +114,7 @@ export class PlantDialogComponent {
     if (!this.name.trim()) return;
     const iconByCat: Record<PlantCategory, string> = {
       vegetable: 'spa',
-      herb: 'eco',
+      herb: 'yard',
       flower: 'local_florist',
       fruit: 'favorite',
     };

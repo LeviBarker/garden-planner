@@ -56,7 +56,7 @@ import {
         </div>
 
         <div class="stat-card surface-card">
-          <div class="stat-icon moss"><mat-icon>eco</mat-icon></div>
+          <div class="stat-icon moss"><mat-icon>yard</mat-icon></div>
           <div class="stat-value font-display">{{ store.stats().plantedSlots }}</div>
           <div class="stat-label">Planted Squares</div>
           <div class="stat-hint">{{ store.stats().totalSlots - store.stats().plantedSlots }} open slots</div>
